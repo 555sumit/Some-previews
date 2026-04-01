@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #ffffff;
+    display: flex;
+    justify-content: center;
+    padding: 40px;
+    margin: 0;
+  }
+  .diagram-wrapper {
+    background: #fdfdfd;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 40px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    width: 600px;
+  }
+  .diagram-title {
+    text-align: center;
+    color: #333;
+    margin-top: 0;
+    margin-bottom: 30px;
+    font-size: 20px;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 15px;
+  }
+  .flow-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+  .node {
+    width: 80%;
+    padding: 15px 20px;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 15px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+    position: relative;
+    border-left: 6px solid;
+  }
+  .node span {
+    display: block;
+    font-weight: normal;
+    font-size: 13px;
+    margin-top: 5px;
+    color: #555;
+  }
+  /* Color coding for different system parts */
+  .frontend { background-color: #e8f4f8; border-left-color: #3498db; color: #2980b9; }
+  .backend { background-color: #f9ebea; border-left-color: #e74c3c; color: #c0392b; }
+  .database { background-color: #eafaf1; border-left-color: #2ecc71; color: #27ae60; }
+  .worker { background-color: #fef9e7; border-left-color: #f1c40f; color: #d35400; }
+  .api { background-color: #f4ecf8; border-left-color: #9b59b6; color: #8e44ad; }
+  
+  .arrow {
+    color: #bdc3c7;
+    font-size: 24px;
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+
+<div class="diagram-wrapper">
+  <h3 class="diagram-title">System Workflow: Scheduled Batch Sending</h3>
+  
+  <div class="flow-container">
+    <div class="node frontend">
+      1. Comm Panel UI (Admin / Teacher)
+      <span>User drafts email, selects template, and sets future "Send By" date.</span>
+    </div>
+    
+    <div class="arrow">⬇</div>
+    
+    <div class="node backend">
+      2. Django Backend Engine
+      <span>Processes form data and creates a parent MessageRequest.</span>
+    </div>
+    
+    <div class="arrow">⬇</div>
+    
+    <div class="node database">
+      3. PostgreSQL Database
+      <span>Stores individual TextOfEmail objects with sent__isnull=True and scheduled sent_by timestamp.</span>
+    </div>
+    
+    <div class="arrow">⬇</div>
+    
+    <div class="node worker">
+      4. Background Task (dbmail_cron.py)
+      <span>Cron job routinely queries DB for pending emails where scheduled time has passed.</span>
+    </div>
+    
+    <div class="arrow">⬇</div>
+    
+    <div class="node api">
+      5. SendGrid API Integration
+      <span>Bypasses synchronous loop. Compiles pending emails into a single batch JSON payload and dispatches.</span>
+    </div>
+    
+  </div>
+</div>
+
+</body>
+</html>
